@@ -1,0 +1,75 @@
+arbori
+
+
+Funcția size (dimensiunea arborelui - numărul de noduri)
+haskell
+
+size :: Tree a -> Int
+size Empty = 0
+size (Node _ left right) = 1 + size left + size right
+Această funcție calculează numărul total de noduri din arbore.
+
+--inaltimea arborelui
+height :: Tree a -> Int
+height Empty = 0
+height (Node _ left right) = 1 + max (height left) (height right)
+
+
+
+--Funcția mapTree (aplică o funcție pe fiecare valoare din arbore)
+mapTree :: (a -> b) -> Tree a -> Tree b
+mapTree _ Empty = Empty
+mapTree f (Node x left right) = Node (f x) (mapTree f left) (mapTree f right)
+
+
+
+
+--. Funcția foldTree (fold pentru arbori - reduce arborele la o valoare)
+haskell
+
+foldTree :: (a -> b -> b -> b) -> b -> Tree a -> b
+foldTree _ acc Empty = acc
+foldTree f acc (Node x left right) = f x (foldTree f acc left) (foldTree f acc right)
+
+
+--suma
+sumTree :: Num a => Tree a -> a
+sumTree = foldTree (\x l r -> x + l + r) 0
+
+
+inOrder :: Tree a -> [a]
+inOrder Empty = []
+inOrder (Node x left right) = inOrder left ++ [x] ++ inOrder right
+
+
+-- Funcția insert (inserarea unui element într-un arbore binar de căutare)
+insert :: Ord a => a -> Tree a -> Tree a
+insert x Empty = Node x Empty Empty
+insert x (Node y left right)
+    | x < y     = Node y (insert x left) right
+    | x > y     = Node y left (insert x right)
+    | otherwise = Node y left right
+
+
+
+
+
+delete :: Ord a => a -> Tree a -> Tree a
+delete _ Empty = Empty  -- Arborele este gol, nu avem nimic de șters
+delete x (Node y left right)
+    | x < y     = Node y (delete x left) right  -- Căutăm în subarborele stâng
+    | x > y     = Node y left (delete x right)  -- Căutăm în subarborele drept
+    | otherwise = case (left, right) of
+        (Empty, Empty) -> Empty  -- Cazul 1: Nodul este o frunză (fără copii)
+        (Empty, _)     -> right  -- Cazul 2: Nodul are doar copil drept
+        (_, Empty)     -> left   -- Cazul 2: Nodul are doar copil stâng
+        (_, _)         -> let (minRight, newRight) = removeMin right
+                           in Node minRight left newRight  -- Cazul 3: Nodul are 2 copii
+  where
+    -- Găsește cel mai mic nod din subarborele drept și îl șterge
+    removeMin :: Tree a -> (a, Tree a)
+    removeMin (Node z Empty right) = (z, right)  -- Cel mai mic nod este la rădăcina subarborelui drept
+    removeMin (Node z left right)  = let (minVal, newLeft) = removeMin left
+                                      in (minVal, Node z newLeft right)
+
+
